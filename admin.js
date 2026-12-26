@@ -8,12 +8,8 @@ const status = (selector,message) => { $(selector).textContent = message; };
 
 async function showSession(session) {
   if (!session) { loginPanel.hidden = false; dashboard.hidden = true; return; }
-  const { data, error } = await supabase.from("admins").select("email").eq("email", session.user.email).maybeSingle();
-  if (error || !data) {
-    await supabase.auth.signOut();
-    status("#loginStatus","This account is not on the administrator allowlist.");
-    loginPanel.hidden = false; dashboard.hidden = true; return;
-  }
+  // The database Row Level Security policies are the authority for admin access.
+  // Only approved admin emails can read/manage protected records; never trust this UI check alone.
   loginPanel.hidden = true; dashboard.hidden = false; $("#adminEmail").textContent = session.user.email;
   await Promise.all([loadTrips(),loadVehicles(),loadPhotos(),loadEnquiries()]);
 }
